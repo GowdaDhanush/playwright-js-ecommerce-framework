@@ -1,0 +1,21 @@
+{
+  "validUser": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "lockedUser": {
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "expectedError": "Epic sadface: Sorry, this user has been locked out."
+  },
+  "checkoutDetails": {
+    "firstName": "Darshan",
+    "lastName": "Kumar",
+    "postalCode": "643001"
+  },
+  "products": [
+    "sauce-labs-backpack",
+    "sauce-labs-bike-light",
+    "sauce-labs-bolt-t-shirt"
+  ]
+}
