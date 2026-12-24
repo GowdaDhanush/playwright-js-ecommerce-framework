@@ -1,35 +1,41 @@
 const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-const testData = require('../test-data/users.json');
 
-test.describe('Full-Stack SDET: API & Network Interception Suite', () => {
+test.describe('API and network interception', () => {
 
-    test('1. Pure REST API Test: Verify E-Commerce Product Catalog API', async ({ request }) => {
-    const baseUrl = 'https://dummyjson.com';
-    const response = await request.get(`${baseUrl}/products/1`);
-
-    // Verify HTTP 200 OK status
+  test('product API returns the expected fields', async ({ request }) => {
+    const response = await request.get('https://dummyjson.com/products/1');
     expect(response.status()).toBe(200);
 
-    // Parse JSON and verify product contract fields
     const product = await response.json();
     expect(product).toHaveProperty('id', 1);
     expect(product).toHaveProperty('title');
-    expect(product).toHaveProperty('price');
     expect(product.price).toBeGreaterThan(0);
   });
 
+  test('unknown product returns 404', async ({ request }) => {
+    const res = await request.get('https://dummyjson.com/products/999999');
+    expect(res.status()).toBe(404);
+  });
 
-  test('2. Network Interception: Block heavy images to speed up page load', async ({ page }) => {
-    // Intercept all image requests (.png, .jpg) and abort them before they download
-    await page.route('**/*.{png,jpg,jpeg}', (route) => route.abort());
+  test('inventory page works with images blocked', async ({ page }) => {
+    let blocked = 0;
+    await page.route('**/*.{png,jpg,jpeg}', route => {
+      blocked++;
+      return route.abort();
+    });
 
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.login(testData.validUser.username, testData.validUser.password);
+    await page.goto('/inventory.html'); // already logged in
 
-    // Store still loads and works even when images are blocked!
-    await expect(page.getByText('Products')).toBeVisible();
+    await expect(page.getByTestId('title')).toHaveText('Products');
+    await expect.poll(() => blocked).toBeGreaterThan(0);
+  });
+
+  test('serves a mocked product', async ({ page }) => {
+    await page.route('https://dummyjson.com/products/1', route =>
+      route.fulfill({ json: { id: 1, title: 'Mock item' } }));
+
+    await page.goto('https://dummyjson.com/products/1');
+    await expect(page.locator('body')).toContainText('Mock item');
   });
 
 });

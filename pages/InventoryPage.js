@@ -5,9 +5,16 @@ class InventoryPage {
     this.cartBadge = page.locator('.shopping_cart_badge');
   }
 
-  async addProductToCart(productSlug) {
-    // Dynamically clicks ANY product you pass in (e.g. 'sauce-labs-backpack')
-    await this.page.locator(`[data-test="add-to-cart-${productSlug}"]`).click();
+  async goto() {
+    await this.page.goto('/inventory.html');
+  }
+
+  async addProductToCart(slug) {
+    await this.page.locator(`[data-test="add-to-cart-${slug}"]`).click();
+  }
+
+  async removeProduct(slug) {
+    await this.page.locator(`[data-test="remove-${slug}"]`).click();
   }
 
   async goToCart() {

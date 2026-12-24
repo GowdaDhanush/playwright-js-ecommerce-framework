@@ -1,64 +1,73 @@
 
 // @ts-check
-import { defineConfig, devices } from '@playwright/test';
+const { defineConfig, devices } = require('@playwright/test');
 
-export default defineConfig({
+const authFile = 'playwright/.auth/user.json';
 
+module.exports = defineConfig({
   testDir: './tests',
 
-  timeout: 60000,
+  // Test execution timeout
+  timeout: 60_000,
 
-  // Run test files in parallel
+  // Assertion timeout
+  expect: {
+    timeout: 10_000,
+  },
+
+  // Run independent tests in parallel
   fullyParallel: true,
 
-  // Prevent test.only from accidentally passing in CI
+  // Prevent accidental test.only in CI
   forbidOnly: !!process.env.CI,
 
   // Retry failed tests in CI
   retries: process.env.CI ? 2 : 0,
 
-  // Use one worker in CI
+  // Use one worker in CI; default workers locally
   workers: process.env.CI ? 1 : undefined,
 
-  // Store test execution artifacts
+  // Store test results and artifacts
   outputDir: 'test-results/',
 
-  // Generate HTML report
+  // Test reporters
   reporter: [
-    ['html', { open: 'never' }]
+    ['list'],
+    ['html', { open: 'never' }],
   ],
 
   use: {
+    // Application URL
+    baseURL: 'https://www.saucedemo.com',
 
-    // Capture screenshot when a test fails
+    // Custom test ID attribute
+    testIdAttribute: 'data-test',
+
+    // Capture trace on test failure
+    trace: 'retain-on-failure',
+
+    // Capture screenshot on test failure
     screenshot: 'only-on-failure',
 
-    // Record video and retain it when a test fails
+    // Record video and retain it on failure
     video: 'retain-on-failure',
-
-    // Capture trace when retrying failed tests
-    trace: 'on-first-retry',
-
   },
 
   projects: [
-
     // Authentication setup
     {
       name: 'setup',
       testMatch: /.*\.setup\.js/,
     },
 
-    // Chromium browser
+    // Chromium browser tests
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/user.json',
+        storageState: authFile,
       },
       dependencies: ['setup'],
     },
-
   ],
-
 });
